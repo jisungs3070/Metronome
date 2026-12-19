@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>자동 메트로놈</title>
+<style>
+:root{--bg:#101214;--card:#1b1e22;--ink:#f2f2f2;--dim:#9aa0a6;--rec:#ff3b30;--on:#30d158;--line:#2b2f35}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin-inline:auto;user-select:none;-webkit-user-select:none}
+h1{font-size:20px;margin:0 0 12px;font-weight:700}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #64a8ff;outline-offset:2px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 8px}
+#mic{width:148px;height:148px;border-radius:50%;border:0;background:#2a2d31;display:grid;place-items:center;font-size:15px;font-weight:600;position:relative}
+#mic svg{width:46px;height:46px;display:block;margin:0 auto 4px}
+#mic.listen{background:var(--rec);animation:pulse 1.2s infinite}
+#mic.play{background:#24412d}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}100%{box-shadow:0 0 0 26px rgba(255,59,48,0)}}
+#bar{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--rec);transition:width .2s linear}
+#bpm{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#bpm small{font-size:18px;font-weight:600;color:var(--dim);margin-left:4px}
+#status{color:var(--dim);font-size:14px;text-align:center;min-height:42px}
+#dots{display:flex;gap:12px;height:22px}
+#dots b{width:22px;height:22px;border-radius:50%;background:var(--line);transition:background .05s}
+#dots b.hit{background:var(--on)}#dots b.hit.acc{background:#ffd60a}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.lab{color:var(--dim);font-size:13px;margin:18px 0 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input[type=range]{width:100%;accent-color:var(--on);height:32px}
+select{font:inherit;font-size:16px;color:var(--ink);background:#2a2d31;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+#play.on{background:#24412d;border-color:#2f6b40}
+.tip{color:var(--dim);font-size:13px;margin-top:18px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>자동 메트로놈</h1>
+
+<div class="stage">
+  <button id="mic" aria-label="마이크로 템포 측정">
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">탭해서 측정</span></span>
+  </button>
+  <div id="bar"><i></i></div>
+  <div id="bpm">--.-<small>BPM</small></div>
+  <div id="dots"></div>
+  <div id="status">곡을 스피커로 틀고, 첫 소절이 시작되면 마이크를 누르세요.</div>
+</div>
+
+<div class="lab">템포</div>
+<div class="row">
+  <button data-bpm="-0.5">−0.5</button>
+  <button data-bpm="0.5">+0.5</button>
+  <button data-mul="0.5">÷2</button>
+  <button data-mul="2">×2</button>
+</div>
+
+<div class="lab">박 위치 (클릭이 곡보다 늦으면 당기기)</div>
+<div class="row2">
+  <button data-off="-10">◀ 당기기</button>
+  <button id="offTxt" disabled>0 ms</button>
+  <button data-off="10">밀기 ▶</button>
+</div>
+
+<div class="row2">
+  <button id="play">정지</button>
+  <button id="down">지금이 1박</button>
+  <select id="meter" aria-label="박자"><option value="0">강세 없음</option><option value="3">3박</option><option value="4">4박</option><option value="6">6박</option></select>
+</div>
+
+<div class="box">
+  <div class="kv"><span>클릭 볼륨</span><span id="volTxt"></span></div>
+  <input id="vol" type="range" min="0" max="100" value="80">
+  <div class="kv"><span>측정 시간</span>
+    <select id="dur"><option value="6">6초</option><option value="10" selected>10초</option><option value="15">15초</option></select>
+  </div>
+</div>
+
+<p class="tip">
+• 클릭은 <b>유선 이어폰</b>으로 듣는 게 가장 정확해요. 에어팟은 지연이 있어 ‘당기기’로 100~200ms 정도 보정해야 할 수 있어요.<br>
+• 측정하는 동안은 드럼을 치지 말고 곡만 들려주세요. 측정이 끝나면 마이크가 꺼지고 템포가 고정돼요.<br>
+• 템포가 절반이나 두 배로 잡히면 ÷2, ×2를 누르세요. 곡 중간에 템포가 흔들리는 곡은 시간이 지나면 조금씩 어긋날 수 있어요.<br>
+• 이 파일은 HTTPS 주소(예: GitHub Pages)에 올려서 Safari로 열어야 마이크가 켜져요.
+</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const N=1024, HOP=512;
+let ctx=null, stream=null, srcNode=null, proc=null, sink=null;
+let state='idle';               // idle | listen | play
+let env=[], t0=null, sr=48000, fps=93.75, listenTimer=null, listenStart=0;
+let ring=new Float32Array(N), prev=new Float32Array(N/2);
+let P=0, anchor=0, nextK=0, downK=null, schedTimer=null, visQ=[];
+let userOff=0, wake=null;
+const win=new Float32Array(N); for(let i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+
+// ---- saved settings ----
+try{ userOff=+localStorage.getItem('am_off')||0; const v=localStorage.getItem('am_vol'); if(v!==null) $('vol').value=v; }catch(e){}
+const save=()=>{try{localStorage.setItem('am_off',userOff);localStorage.setItem('am_vol',$('vol').value)}catch(e){}};
+
+// ---- FFT (radix-2, in place) ----
+const bits=Math.log2(N), rev=new Uint32Array(N), cosT=new Float32Array(N/2), sinT=new Float32Array(N/2);
+for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++) r|=((i>>b)&1)<<(bits-1-b); rev[i]=r;}
+for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N);}
+const re=new Float32Array(N), im=new Float32Array(N);
+function fft(){
+  for(let i=0;i<N;i++){const j=rev[i]; if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+  for(let size=2;size<=N;size<<=1){
+    const half=size>>1, step=N/size;
+    for(let i=0;i<N;i+=size){
+      for(let j=0;j<half;j++){
+        const k=j*step, a=i+j, b=a+half;
+        const tr=re[b]*cosT[k]-im[b]*sinT[k], ti=re[b]*sinT[k]+im[b]*cosT[k];
+        re[b]=re[a]-tr; im[b]=im[a]-ti; re[a]+=tr; im[a]+=ti;
+      }
+    }
+  }
+}
+
+// ---- audio context ----
+function ensureCtx(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    sr=ctx.sampleRate; fps=sr/HOP;
+  }
+}
+function setSession(type){ try{ if(navigator.audioSession) navigator.audioSession.type=type; }catch(e){} }
+async function wakeOn(){ try{ if('wakeLock' in navigator && !wake) wake=await navigator.wakeLock.request('screen'); }catch(e){} }
+function wakeOff(){ try{ wake&&wake.release(); }catch(e){} wake=null; }
+
+// ---- listening ----
+function onAudio(e){
+  const x=e.inputBuffer.getChannelData(0);
+  if(t0===null) t0=ctx.currentTime - x.length/sr;
+  ring.copyWithin(0,HOP); ring.set(x.subarray(0,HOP),N-HOP);
+  for(let i=0;i<N;i++){re[i]=ring[i]*win[i];im[i]=0;}
+  fft();
+  let flux=0;
+  for(let k=1;k<N/2;k++){
+    const m=Math.log(1+100*Math.hypot(re[k],im[k]));
+    const d=m-prev[k]; if(d>0) flux+=d; prev[k]=m;
+  }
+  env.push(flux);
+}
+const frameTime=f=>t0+(f+1)*HOP/sr-(N/2)/sr;
+
+async function startListen(){
+  stopMetro();
+  ensureCtx();
+  setSession('play-and-record');
+  try{ await ctx.resume(); }catch(e){}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(err){
+    setSession('playback');
+    status('마이크를 켤 수 없어요. HTTPS 주소에서 열었는지, Safari 설정에서 마이크를 허용했는지 확인하세요.');
+    return;
+  }
+  env=[]; t0=null; ring.fill(0); prev.fill(0);
+  srcNode=ctx.createMediaStreamSource(stream);
+  proc=ctx.createScriptProcessor(HOP,1,1);
+  proc.onaudioprocess=onAudio;
+  sink=ctx.createGain(); sink.gain.value=0;
+  srcNode.connect(proc); proc.connect(sink); sink.connect(ctx.destination);
+  state='listen'; ui();
+  listenStart=performance.now();
+  const dur=+$('dur').value*1000;
+  let lastEst=0;
+  listenTimer=setInterval(()=>{
+    const el=performance.now()-listenStart;
+    $('bar').firstElementChild.style.width=Math.min(100,el/dur*100)+'%';
+    $('micTxt').textContent='듣는 중 '+Math.ceil((dur-el)/1000)+'초';
+    if(el>3500 && el-lastEst>900){ lastEst=el; const r=analyze(); if(r) $('bpm').innerHTML=r.bpm.toFixed(1)+'<small>BPM</small>'; }
+    if(el>=dur) finishListen();
+  },150);
+  status('곡을 듣고 있어요. 드럼은 잠시 멈춰 주세요.');
+}
+
+function stopMic(){
+  clearInterval(listenTimer); listenTimer=null;
+  try{proc&&proc.disconnect();srcNode&&srcNode.disconnect();sink&&sink.disconnect();}catch(e){}
+  if(proc) proc.onaudioprocess=null;
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  stream=null; proc=null; srcNode=null; sink=null;
+  setSession('playback');
+}
+
+function finishListen(){
+  const r=analyze();
+  stopMic();
+  $('bar').firstElementChild.style.width='0';
+  if(!r){ state='idle'; ui(); status('박을 찾지 못했어요. 곡 볼륨을 키우고 다시 측정해 보세요.'); return; }
+  P=r.period;
+  anchor=r.beatTime;            // raw detected time of a beat
+  downK=null;
+  startMetro();
+  status('측정 완료, 마이크는 꺼졌어요. 클릭이 곡과 어긋나면 템포·박 위치 버튼으로 다듬고, 다른 곡은 마이크를 다시 누르세요.');
+}
+
+// ---- tempo + phase analysis ----
+function analyze(){
+  const M=env.length; if(t0===null || M<fps*3) return null;
+  const raw=Float32Array.from(env);
+  // remove local mean, half-wave rectify, normalize
+  const e=new Float32Array(M), W=Math.round(fps*0.1);
+  let acc=0; const cs=new Float64Array(M+1);
+  for(let i=0;i<M;i++){acc+=raw[i];cs[i+1]=acc;}
+  let sum=0,sq=0;
+  for(let i=0;i<M;i++){
+    const a=Math.max(0,i-W), b=Math.min(M,i+W+1);
+    const v=raw[i]-(cs[b]-cs[a])/(b-a);
+    e[i]=v>0?v:0; sum+=e[i]; sq+=e[i]*e[i];
+  }
+  const mean=sum/M, sd=Math.sqrt(sq/M-mean*mean)||1;
+  for(let i=0;i<M;i++) e[i]/=sd;
+  const avg=mean/sd;
+  // coarse: autocorrelation with tempo prior
+  const Lmin=Math.floor(60*fps/200), Lmax=Math.min(Math.ceil(60*fps/60),Math.floor(M/2));
+  let bestL=0,bestS=-1;
+  const ac=new Float32Array(Lmax+2);
+  for(let L=Lmin;L<=Lmax+1;L++){let s=0;for(let i=L;i<M;i++) s+=e[i]*e[i-L]; ac[L]=s/(M-L);}
+  for(let L=Lmin;L<=Lmax;L++){
+    const bpm=60*fps/L, w=Math.exp(-0.5*Math.pow(Math.log2(bpm/115)/0.9,2));
+    const s=(ac[L]+0.5*(ac[2*L]||0))*w;
+    if(s>bestS){bestS=s;bestL=L;}
+  }
+  if(!bestL) return null;
+  // fine: comb over fractional periods and phases
+  const at=x=>{const i=Math.floor(x),f=x-i;return i<0||i+1>=M?0:e[i]*(1-f)+e[i+1]*f;};
+  let best={s:-1,P:bestL,ph:0};
+  for(let p=bestL-1.5;p<=bestL+1.5;p+=0.02){
+    for(let ph=0;ph<p;ph+=0.5){
+      let s=0,n=0;
+      for(let x=M-2-ph;x>=1;x-=p){ s+=Math.max(at(x-1),at(x),at(x+1)); n++; }
+      s/=n;
+      if(s>best.s) best={s,P:p,ph};
+    }
+  }
+  // confidence: how much the chosen phase stands out from other phases
+  let tot=0,cnt=0;
+  for(let ph=0;ph<best.P;ph+=0.5){let s=0,n=0;for(let x=M-2-ph;x>=1;x-=best.P){s+=Math.max(at(x-1),at(x),at(x+1));n++;} tot+=s/n;cnt++;}
+  const beatFrame=M-2-best.ph;
+  return {bpm:60*fps/best.P, period:best.P/fps, beatTime:frameTime(beatFrame), conf:best.s/((tot/cnt)||1e-6)};
+}
+
+// ---- metronome ----
+const corr=()=>-(ctx.outputLatency||0)-(ctx.baseLatency||0)+userOff/1000;
+const beatAt=k=>anchor+k*P+corr();
+function click(t,acc){
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='square'; o.frequency.value=acc?2000:1400;
+  const v=Math.pow(+$('vol').value/100,1.5)*(acc?0.6:0.4);
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.035);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.04);
+}
+function meterN(){return +$('meter').value;}
+function isAcc(k){const n=meterN(); return n>0 && downK!==null && (((k-downK)%n)+n)%n===0;}
+function syncNext(){ nextK=Math.ceil((ctx.currentTime+0.03-anchor-corr())/P); }
+function tick(){
+  const now=ctx.currentTime;
+  while(beatAt(nextK)<now+0.12){
+    const t=beatAt(nextK);
+    if(t>=now-0.005){ click(Math.max(t,now),isAcc(nextK)); visQ.push({t,k:nextK}); }
+    nextK++;
+  }
+}
+function startMetro(){
+  setSession('playback');
+  ctx.resume&&ctx.resume();
+  syncNext(); clearInterval(schedTimer); schedTimer=setInterval(tick,25); tick();
+  state='play'; ui(); showBpm(); wakeOn();
+}
+function stopMetro(){ clearInterval(schedTimer); schedTimer=null; visQ=[]; if(state==='play'){state='idle';ui();} wakeOff(); }
+function reanchor(){ // keep phase at the current beat when the period changes
+  const now=ctx.currentTime, k=Math.round((now-anchor-corr())/P);
+  anchor=anchor+k*P; if(downK!==null) downK=downK-k; nextK=0; syncNext();
+}
+function showBpm(){ $('bpm').innerHTML=(P?(60/P).toFixed(1):'--.-')+'<small>BPM</small>'; }
+
+// ---- visuals ----
+function drawDots(){
+  const n=meterN()||4; const d=$('dots');
+  if(d.children.length!==n) d.innerHTML='<b></b>'.repeat(n);
+}
+function frame(){
+  if(ctx && state==='play'){
+    const now=ctx.currentTime-(ctx.outputLatency||0)*0;
+    while(visQ.length && visQ[0].t<=now){
+      const {k}=visQ.shift(), n=meterN()||4;
+      const idx=downK===null?(((k%n)+n)%n):((((k-downK)%n)+n)%n);
+      [...$('dots').children].forEach((b,i)=>{b.className=i===idx?('hit'+(isAcc(k)?' acc':'')):'';});
+      setTimeout(()=>{const b=$('dots').children[idx]; if(b) b.className='';},90);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- UI ----
+function status(s){$('status').textContent=s;}
+function ui(){
+  const m=$('mic'); m.className=state==='listen'?'listen':state==='play'?'play':'';
+  if(state!=='listen') $('micTxt').textContent=state==='play'?'다시 측정':'탭해서 측정';
+  $('play').textContent=state==='play'?'정지':'재생';
+  $('play').classList.toggle('on',state==='play');
+  $('offTxt').textContent=(userOff>0?'+':'')+userOff+' ms';
+  $('volTxt').textContent=$('vol').value+'%';
+}
+
+$('mic').addEventListener('click',()=>{
+  if(state==='listen'){ stopMic(); state='idle'; ui(); $('bar').firstElementChild.style.width='0'; status('측정을 취소했어요.'); return; }
+  startListen();
+});
+$('play').addEventListener('click',()=>{
+  if(state==='play'){ stopMetro(); status('정지했어요. 재생하면 같은 템포로 다시 시작해요(곡과 박은 다시 맞춰야 해요).'); return; }
+  if(!P){ status('먼저 마이크로 측정하세요.'); return; }
+  ensureCtx(); anchor=ctx.currentTime+0.15-corr(); downK=0; nextK=0; startMetro();
+});
+document.querySelectorAll('[data-bpm]').forEach(b=>b.addEventListener('click',()=>{
+  if(!P) return; const bpm=Math.max(30,Math.min(300,60/P+ +b.dataset.bpm));
+  if(state==='play') reanchor(); P=60/bpm; if(state==='play') syncNext(); showBpm();
+}));
+document.querySelectorAll('[data-mul]').forEach(b=>b.addEventListener('click',()=>{
+  if(!P) return; const bpm=60/P*+b.dataset.mul; if(bpm<30||bpm>300) return;
+  if(state==='play') reanchor(); P=60/bpm; if(state==='play'){ if(downK!==null && +b.dataset.mul===2) downK*=2; syncNext(); } showBpm();
+}));
+document.querySelectorAll('[data-off]').forEach(b=>b.addEventListener('click',()=>{
+  userOff=Math.max(-400,Math.min(400,userOff+ +b.dataset.off)); save(); ui();
+  if(state==='play'){ const keep=nextK; syncNext(); nextK=Math.max(nextK,keep-1); }
+}));
+$('down').addEventListener('click',()=>{
+  if(state!=='play') return;
+  const now=ctx.currentTime; downK=Math.round((now-anchor-corr())/P);
+  if(!meterN()) $('meter').value='4';
+  drawDots(); status('지금 박을 1박으로 맞췄어요.');
+});
+$('meter').addEventListener('change',drawDots);
+$('vol').addEventListener('input',()=>{save();ui();});
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state==='play') wakeOn(); });
+
+drawDots(); ui(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
