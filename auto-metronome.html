@@ -9,34 +9,37 @@
 :root{--bg:#101214;--card:#1b1e22;--ink:#f2f2f2;--dim:#9aa0a6;--rec:#ff3b30;--on:#30d158;--line:#2b2f35}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
-  padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin-inline:auto;user-select:none;-webkit-user-select:none}
-h1{font-size:20px;margin:0 0 12px;font-weight:700}
+  padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;margin-inline:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{font-size:20px;margin:0 0 6px;font-weight:700}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 10px;cursor:pointer}
 button:active{transform:scale(.97)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #64a8ff;outline-offset:2px}
-.stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 8px}
-#mic{width:148px;height:148px;border-radius:50%;border:0;background:#2a2d31;display:grid;place-items:center;font-size:15px;font-weight:600;position:relative}
-#mic svg{width:46px;height:46px;display:block;margin:0 auto 4px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0 6px}
+#mic{width:136px;height:136px;border-radius:50%;border:0;background:#2a2d31;display:grid;place-items:center;font-size:15px;font-weight:600}
+#mic svg{width:42px;height:42px;display:block;margin:0 auto 4px}
 #mic.listen{background:var(--rec);animation:pulse 1.2s infinite}
 #mic.play{background:#24412d}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}100%{box-shadow:0 0 0 26px rgba(255,59,48,0)}}
 #bar{width:100%;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:var(--rec);transition:width .2s linear}
-#bpm{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#bar i{display:block;height:100%;width:0;background:var(--rec);transition:width .15s linear}
+#bpm{font-size:60px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 #bpm small{font-size:18px;font-weight:600;color:var(--dim);margin-left:4px}
 #status{color:var(--dim);font-size:14px;text-align:center;min-height:42px}
 #dots{display:flex;gap:12px;height:22px}
-#dots b{width:22px;height:22px;border-radius:50%;background:var(--line);transition:background .05s}
+#dots b{width:22px;height:22px;border-radius:50%;background:var(--line)}
 #dots b.hit{background:var(--on)}#dots b.hit.acc{background:#ffd60a}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.lab{color:var(--dim);font-size:13px;margin:18px 0 0}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+#tap{width:100%;min-height:96px;font-size:18px;font-weight:700;border-radius:18px;background:#1f2a3a;border-color:#2c3e57}
+#tap.flash{background:#34507a}
+#tap small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.lab{color:var(--dim);font-size:13px;margin:16px 0 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:8px}
 input[type=range]{width:100%;accent-color:var(--on);height:32px}
 select{font:inherit;font-size:16px;color:var(--ink);background:#2a2d31;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
 #play.on{background:#24412d;border-color:#2f6b40}
-.tip{color:var(--dim);font-size:13px;margin-top:18px;line-height:1.6}
+.tip{color:var(--dim);font-size:13px;margin-top:16px;line-height:1.65}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,28 +51,30 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#2a2d31;border:1p
     <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">탭해서 측정</span></span>
   </button>
   <div id="bar"><i></i></div>
-  <div id="bpm">--.-<small>BPM</small></div>
+  <div id="bpm">--<small>BPM</small></div>
   <div id="dots"></div>
-  <div id="status">곡을 스피커로 틀고, 첫 소절이 시작되면 마이크를 누르세요.</div>
+  <div id="status">곡을 스피커로 틀고 마이크를 누르세요. 측정 중에 박자에 맞춰 아래 버튼을 탭하면 더 정확해져요.</div>
 </div>
 
-<div class="lab">템포</div>
+<button id="tap">박에 맞춰 탭<small>4번 이상 · 템포 배수와 박 위치를 바로잡아요</small></button>
+
+<div class="lab">템포 조정</div>
 <div class="row">
-  <button data-bpm="-0.5">−0.5</button>
-  <button data-bpm="0.5">+0.5</button>
+  <button data-bpm="-1">−1</button>
+  <button data-bpm="1">+1</button>
   <button data-mul="0.5">÷2</button>
   <button data-mul="2">×2</button>
 </div>
 
-<div class="lab">박 위치 (클릭이 곡보다 늦으면 당기기)</div>
-<div class="row2">
+<div class="lab">박 위치 (클릭이 곡보다 늦으면 당기기 · 저장됨)</div>
+<div class="row3">
   <button data-off="-10">◀ 당기기</button>
   <button id="offTxt" disabled>0 ms</button>
   <button data-off="10">밀기 ▶</button>
 </div>
 
-<div class="row2">
-  <button id="play">정지</button>
+<div class="row3">
+  <button id="play">재생</button>
   <button id="down">지금이 1박</button>
   <select id="meter" aria-label="박자"><option value="0">강세 없음</option><option value="3">3박</option><option value="4">4박</option><option value="6">6박</option></select>
 </div>
@@ -77,79 +82,153 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#2a2d31;border:1p
 <div class="box">
   <div class="kv"><span>클릭 볼륨</span><span id="volTxt"></span></div>
   <input id="vol" type="range" min="0" max="100" value="80">
-  <div class="kv"><span>측정 시간</span>
-    <select id="dur"><option value="6">6초</option><option value="10" selected>10초</option><option value="15">15초</option></select>
+  <div class="kv"><span>측정 시간 (길수록 정확)</span>
+    <select id="dur"><option value="10">10초</option><option value="15" selected>15초</option><option value="20">20초</option><option value="30">30초</option></select>
   </div>
 </div>
 
 <p class="tip">
-• 클릭은 <b>유선 이어폰</b>으로 듣는 게 가장 정확해요. 에어팟은 지연이 있어 ‘당기기’로 100~200ms 정도 보정해야 할 수 있어요.<br>
-• 측정하는 동안은 드럼을 치지 말고 곡만 들려주세요. 측정이 끝나면 마이크가 꺼지고 템포가 고정돼요.<br>
-• 템포가 절반이나 두 배로 잡히면 ÷2, ×2를 누르세요. 곡 중간에 템포가 흔들리는 곡은 시간이 지나면 조금씩 어긋날 수 있어요.<br>
-• 이 파일은 HTTPS 주소(예: GitHub Pages)에 올려서 Safari로 열어야 마이크가 켜져요.
+• 측정하는 동안은 드럼을 치지 말고 곡만 들려주세요. 끝나면 마이크가 꺼지고 템포가 고정돼요.<br>
+• 템포가 두 배나 절반으로 나오거나 클릭이 엇박에 붙으면, 곡에 맞춰 <b>탭 버튼을 4~8번</b> 눌러 주세요. 템포 배수와 박 위치를 바로잡아요.<br>
+• 클릭은 유선 이어폰으로 듣는 게 가장 정확해요. 에어팟은 처음에 ‘당기기’로 맞춰 두면 그 값이 저장돼요.<br>
+• 곡 자체의 템포가 흔들리는 곡(라이브, 클릭 없이 녹음한 곡)은 시간이 지나면서 조금씩 어긋날 수 있어요.
 </p>
 
 <script>
-{
-const $=id=>document.getElementById(id);
-const N=1024, HOP=512;
-let ctx=null, stream=null, srcNode=null, proc=null, sink=null;
-let state='idle';               // idle | listen | play
-let env=[], t0=null, sr=48000, fps=93.75, listenTimer=null, listenStart=0;
-let ring=new Float32Array(N), prev=new Float32Array(N/2);
-let P=0, anchor=0, nextK=0, downK=null, schedTimer=null, visQ=[];
-let userOff=0, wake=null;
-const win=new Float32Array(N); for(let i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
-
-// ---- saved settings ----
-try{ userOff=+localStorage.getItem('am_off')||0; const v=localStorage.getItem('am_vol'); if(v!==null) $('vol').value=v; }catch(e){}
-const save=()=>{try{localStorage.setItem('am_off',userOff);localStorage.setItem('am_vol',$('vol').value)}catch(e){}};
-
-// ---- FFT (radix-2, in place) ----
-const bits=Math.log2(N), rev=new Uint32Array(N), cosT=new Float32Array(N/2), sinT=new Float32Array(N/2);
-for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++) r|=((i>>b)&1)<<(bits-1-b); rev[i]=r;}
-for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N);}
-const re=new Float32Array(N), im=new Float32Array(N);
-function fft(){
-  for(let i=0;i<N;i++){const j=rev[i]; if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
-  for(let size=2;size<=N;size<<=1){
-    const half=size>>1, step=N/size;
-    for(let i=0;i<N;i+=size){
-      for(let j=0;j<half;j++){
+/*ANALYSIS-START*/
+// Onset detector: 1024-pt FFT, hop 256, 32 log-spaced bands, log-energy flux (lag 2)
+function makeOnset(sr){
+  const N=1024, HOP=256, NB=32, bits=10;
+  const win=new Float32Array(N); for(let i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
+  const rev=new Uint32Array(N), cosT=new Float32Array(N/2), sinT=new Float32Array(N/2);
+  for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++) r|=((i>>b)&1)<<(bits-1-b); rev[i]=r;}
+  for(let i=0;i<N/2;i++){cosT[i]=Math.cos(2*Math.PI*i/N);sinT[i]=-Math.sin(2*Math.PI*i/N);}
+  const re=new Float32Array(N), im=new Float32Array(N), ring=new Float32Array(N);
+  const fmin=30, fmax=Math.min(8000,sr/2-100), edges=[];
+  for(let b=0;b<=NB;b++) edges.push(Math.max(1,Math.round(fmin*Math.pow(fmax/fmin,b/NB)*N/sr)));
+  for(let b=1;b<=NB;b++) if(edges[b]<=edges[b-1]) edges[b]=edges[b-1]+1;
+  let h0=new Float32Array(NB), h1=new Float32Array(NB), maxL=-1e9, count=0;
+  function fft(){
+    for(let i=0;i<N;i++){const j=rev[i]; if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
+    for(let size=2;size<=N;size<<=1){
+      const half=size>>1, step=N/size;
+      for(let i=0;i<N;i+=size) for(let j=0;j<half;j++){
         const k=j*step, a=i+j, b=a+half;
         const tr=re[b]*cosT[k]-im[b]*sinT[k], ti=re[b]*sinT[k]+im[b]*cosT[k];
         re[b]=re[a]-tr; im[b]=im[a]-ti; re[a]+=tr; im[a]+=ti;
       }
     }
   }
+  return {N, HOP, push(x){ // x: HOP new samples -> onset strength
+    ring.copyWithin(0,HOP); ring.set(x,N-HOP);
+    for(let i=0;i<N;i++){re[i]=ring[i]*win[i];im[i]=0;}
+    fft();
+    const L=new Float32Array(NB);
+    for(let b=0;b<NB;b++){
+      let E=0; for(let k=edges[b];k<edges[b+1];k++) E+=re[k]*re[k]+im[k]*im[k];
+      L[b]=Math.log(E+1e-12); if(L[b]>maxL) maxL=L[b];
+    }
+    const floor=maxL-9; let flux=0;
+    for(let b=0;b<NB;b++){const v=Math.max(L[b],floor), o=Math.max(h0[b],floor); if(v>o) flux+=v-o;}
+    h0=h1; h1=L; count++;
+    return count<4?0:flux;
+  }};
 }
 
-// ---- audio context ----
-function ensureCtx(){
-  if(!ctx){
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    sr=ctx.sampleRate; fps=sr/HOP;
+// Tempo + beat tracking on an onset envelope (fps frames/sec).
+// Returns {P: period in frames, last: frame of last beat (fractional), n: beats used}
+function analyzeEnv(raw,fps){
+  const M=raw.length; if(M<fps*4) return null;
+  // high-pass (remove ±0.2s moving average), rectify, normalize
+  const W=Math.max(1,Math.round(fps*0.2)), cs=new Float64Array(M+1);
+  for(let i=0;i<M;i++) cs[i+1]=cs[i]+raw[i];
+  const e=new Float64Array(M); let s2=0;
+  for(let i=0;i<M;i++){const a=Math.max(0,i-W), b=Math.min(M,i+W+1); const v=raw[i]-(cs[b]-cs[a])/(b-a); e[i]=v>0?v:0; s2+=e[i]*e[i];}
+  const sd=Math.sqrt(s2/M)||1; for(let i=0;i<M;i++) e[i]/=sd;
+  // autocorrelation
+  const Lmin=Math.floor(fps*60/220), Lmax=Math.min(Math.ceil(fps*60/45),Math.floor(M/3));
+  if(Lmax<=Lmin+2) return null;
+  const top=Math.min(3*Lmax+2,M-1), ac=new Float64Array(top+2);
+  for(let L=1;L<=top;L++){let s=0;for(let i=L;i<M;i++) s+=e[i]*e[i-L]; ac[L]=s/(M-L);}
+  const L120=fps*0.5, w=L=>Math.exp(-0.5*Math.pow(Math.log2(L/L120)/1.0,2));
+  const A=L=>{L=Math.round(L);return L>=1&&L<=top?ac[L]:0;};
+  let b2=0,v2=-1e9;
+  for(let L=Lmin;L<=Lmax;L++){
+    const t2=w(L)*(A(L)+0.5*A(2*L)+0.25*A(2*L-1)+0.25*A(2*L+1));
+    if(t2>v2){v2=t2;b2=L;}
   }
+  const base=b2, mult=2;
+  const refine=L=>{L=Math.round(L); if(L<=1||L>=top) return L; const a=ac[L-1],b=ac[L],c=ac[L+1],d=a-2*b+c; return d<0?L+0.5*(a-c)/d:L;};
+  let pd=refine(base);
+  const alt=base*mult;
+  if(alt<=Lmax && w(alt)*A(alt)>w(base)*A(base)) pd=refine(alt);
+  // smoothed onset curve
+  const sig=Math.max(1,fps*0.012), R=Math.ceil(sig*3), loc=new Float64Array(M);
+  const g=[]; for(let k=-R;k<=R;k++) g.push(Math.exp(-0.5*(k/sig)**2));
+  for(let i=0;i<M;i++){let s=0;for(let k=-R;k<=R;k++){const j=i+k; if(j>=0&&j<M) s+=e[j]*g[k+R];} loc[i]=s;}
+  const at=x=>{const i=Math.floor(x),f=x-i;return i<0||i+1>=M?0:loc[i]*(1-f)+loc[i+1]*f;};
+  const start=fps*0.4, end=M-2;
+  // global grid search: tempo within ±6% (coarse, then fine) and phase, maximizing onset energy on the grid
+  const score=(P,ph)=>{let s=0,n=0; for(let x=end-ph;x>=start;x-=P){s+=at(x);n++;} return s/n;};
+  let best={s:-1,P:pd,ph:0};
+  for(let P=pd*0.94;P<=pd*1.06;P+=pd*0.002) for(let ph=0;ph<P;ph+=0.5){const s=score(P,ph); if(s>best.s) best={s,P,ph};}
+  const c=best;
+  for(let P=c.P*0.997;P<=c.P*1.003;P+=c.P*0.0002) for(let ph=Math.max(0,c.ph-2);ph<=c.ph+2;ph+=0.1){const s=score(P,ph); if(s>best.s) best={s,P,ph};}
+  // refine: regression on local peaks near each grid beat
+  let P=best.P, a=end-best.ph; // a = anchor (a grid beat near the end)
+  const rw=Math.max(1,P*0.06);
+  for(let it=0;it<3;it++){
+    const xs=[],ys=[];
+    for(let j=0;;j--){
+      const g0=a+P*j; if(g0<start) break; if(g0>end) continue;
+      let m=Math.round(g0),mv=-1; for(let k=Math.ceil(g0-rw);k<=Math.floor(g0+rw);k++) if(k>0&&k<M-1&&loc[k]>mv){mv=loc[k];m=k;}
+      if(mv<=0.3) continue; // weak/no onset near this beat
+      const l=loc[m-1],c=loc[m+1],d=l-2*loc[m]+c; const y=d<0?m+0.5*(l-c)/d:m;
+      xs.push(j); ys.push(y);
+    }
+    if(xs.length<6) break;
+    let n=xs.length,sx=0,sy=0,sxx=0,sxy=0;
+    for(let k=0;k<n;k++){sx+=xs[k];sy+=ys[k];sxx+=xs[k]*xs[k];sxy+=xs[k]*ys[k];}
+    const den=n*sxx-sx*sx; if(!den) break;
+    const P2=(n*sxy-sx*sy)/den, a2=(sy-P2*sx)/n;
+    if(Math.abs(P2-best.P)>best.P*0.005) break;
+    P=P2; a=a2;
+    var used=n;
+  }
+  return {P, last:a, n:used||0};
 }
-function setSession(type){ try{ if(navigator.audioSession) navigator.audioSession.type=type; }catch(e){} }
+/*ANALYSIS-END*/
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const HOP=256, N=1024;
+let ctx=null, stream=null, srcNode=null, capNode=null, sink=null, workletOK=null;
+let state='idle';               // idle | listen | play
+let onset=null, env=[], envT=[], fps=187.5, sr=48000, listenTimer=null, listenStart=0, lastPrev=0;
+let P=0, anchor=0, nextK=0, downK=null, schedTimer=null, visQ=[];
+let userOff=0, wake=null, taps=[];
+
+try{ userOff=+localStorage.getItem('am_off')||0; const v=localStorage.getItem('am_vol'); if(v!==null) $('vol').value=v; }catch(e){}
+const save=()=>{try{localStorage.setItem('am_off',userOff);localStorage.setItem('am_vol',$('vol').value)}catch(e){}};
+
+// capture worklet: posts blocks of HOP samples with the exact frame index of the first sample
+const WK=`class Cap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(${HOP});this.n=0;this.f=0;}
+process(ins){const x=ins[0]&&ins[0][0];if(!x)return true;for(let i=0;i<x.length;i++){if(this.n===0)this.f=currentFrame+i;this.b[this.n++]=x[i];if(this.n===${HOP}){this.port.postMessage({f:this.f,d:this.b});this.b=new Float32Array(${HOP});this.n=0;}}return true;}}
+registerProcessor('cap',Cap);`;
+
+function ensureCtx(){
+  if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); sr=ctx.sampleRate; fps=sr/HOP; }
+}
+function setSession(t){ try{ if(navigator.audioSession) navigator.audioSession.type=t; }catch(e){} }
 async function wakeOn(){ try{ if('wakeLock' in navigator && !wake) wake=await navigator.wakeLock.request('screen'); }catch(e){} }
 function wakeOff(){ try{ wake&&wake.release(); }catch(e){} wake=null; }
+function status(s){ $('status').textContent=s; }
 
-// ---- listening ----
-function onAudio(e){
-  const x=e.inputBuffer.getChannelData(0);
-  if(t0===null) t0=ctx.currentTime - x.length/sr;
-  ring.copyWithin(0,HOP); ring.set(x.subarray(0,HOP),N-HOP);
-  for(let i=0;i<N;i++){re[i]=ring[i]*win[i];im[i]=0;}
-  fft();
-  let flux=0;
-  for(let k=1;k<N/2;k++){
-    const m=Math.log(1+100*Math.hypot(re[k],im[k]));
-    const d=m-prev[k]; if(d>0) flux+=d; prev[k]=m;
-  }
-  env.push(flux);
-}
-const frameTime=f=>t0+(f+1)*HOP/sr-(N/2)/sr;
+// ---------- listening ----------
+function addHop(f,d){ env.push(onset.push(d)); envT.push((f+HOP)/sr-N/(2*sr)); }
+const timeAt=x=>{ const n=envT.length; if(!n) return 0; const i=Math.max(0,Math.min(n-2,Math.floor(x))); const t1=n>1?envT[i+1]:envT[i]+1/fps; return envT[i]+(x-i)*(t1-envT[i]); };
 
 async function startListen(){
   stopMetro();
@@ -158,100 +237,97 @@ async function startListen(){
   try{ await ctx.resume(); }catch(e){}
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(err){
-    setSession('playback');
-    status('마이크를 켤 수 없어요. HTTPS 주소에서 열었는지, Safari 설정에서 마이크를 허용했는지 확인하세요.');
-    return;
-  }
-  env=[]; t0=null; ring.fill(0); prev.fill(0);
+  }catch(err){ setSession('playback'); status('마이크를 켤 수 없어요. HTTPS 주소에서 열었는지, 설정 > Safari > 마이크가 허용인지 확인하세요.'); return; }
+  onset=makeOnset(sr); env=[]; envT=[]; taps=[];
   srcNode=ctx.createMediaStreamSource(stream);
-  proc=ctx.createScriptProcessor(HOP,1,1);
-  proc.onaudioprocess=onAudio;
-  sink=ctx.createGain(); sink.gain.value=0;
-  srcNode.connect(proc); proc.connect(sink); sink.connect(ctx.destination);
+  sink=ctx.createGain(); sink.gain.value=0; sink.connect(ctx.destination);
+  if(workletOK!==false){
+    try{
+      if(!workletOK){ const url=URL.createObjectURL(new Blob([WK],{type:'application/javascript'})); await ctx.audioWorklet.addModule(url); workletOK=true; }
+      capNode=new AudioWorkletNode(ctx,'cap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+      capNode.port.onmessage=e=>{ if(state==='listen') addHop(e.data.f,e.data.d); };
+    }catch(e){ workletOK=false; capNode=null; }
+  }
+  if(!capNode){ // fallback
+    let count=0, t0=null;
+    capNode=ctx.createScriptProcessor(HOP,1,1);
+    capNode.onaudioprocess=e=>{ if(state!=='listen') return; const x=e.inputBuffer.getChannelData(0); if(t0===null) t0=Math.round((ctx.currentTime-HOP/sr)*sr); addHop(t0+count,Float32Array.from(x)); count+=HOP; };
+  }
+  srcNode.connect(capNode); capNode.connect(sink);
   state='listen'; ui();
-  listenStart=performance.now();
+  listenStart=performance.now(); lastPrev=0;
   const dur=+$('dur').value*1000;
-  let lastEst=0;
   listenTimer=setInterval(()=>{
     const el=performance.now()-listenStart;
     $('bar').firstElementChild.style.width=Math.min(100,el/dur*100)+'%';
     $('micTxt').textContent='듣는 중 '+Math.ceil((dur-el)/1000)+'초';
-    if(el>3500 && el-lastEst>900){ lastEst=el; const r=analyze(); if(r) $('bpm').innerHTML=r.bpm.toFixed(1)+'<small>BPM</small>'; }
+    if(el>5000 && el-lastPrev>1500){ lastPrev=el; const r=analyzeEnv(env,fps); if(r) $('bpm').innerHTML=Math.round(60*fps/r.P)+'<small>BPM</small>'; }
     if(el>=dur) finishListen();
   },150);
-  status('곡을 듣고 있어요. 드럼은 잠시 멈춰 주세요.');
+  status('곡을 듣고 있어요. 드럼은 잠시 멈추고, 원하면 박에 맞춰 탭하세요.');
 }
 
 function stopMic(){
   clearInterval(listenTimer); listenTimer=null;
-  try{proc&&proc.disconnect();srcNode&&srcNode.disconnect();sink&&sink.disconnect();}catch(e){}
-  if(proc) proc.onaudioprocess=null;
+  try{ srcNode&&srcNode.disconnect(); capNode&&capNode.disconnect(); sink&&sink.disconnect(); }catch(e){}
+  if(capNode){ if(capNode.port) capNode.port.onmessage=null; capNode.onaudioprocess=null; }
   if(stream) stream.getTracks().forEach(t=>t.stop());
-  stream=null; proc=null; srcNode=null; sink=null;
+  stream=null; srcNode=null; capNode=null; sink=null;
   setSession('playback');
 }
 
 function finishListen(){
-  const r=analyze();
-  stopMic();
+  const r=analyzeEnv(env,fps);
+  stopMic(); state='idle';
   $('bar').firstElementChild.style.width='0';
-  if(!r){ state='idle'; ui(); status('박을 찾지 못했어요. 곡 볼륨을 키우고 다시 측정해 보세요.'); return; }
-  P=r.period;
-  anchor=r.beatTime;            // raw detected time of a beat
-  downK=null;
+  if(!r){ ui(); status('박을 찾지 못했어요. 곡 볼륨을 키우고 다시 측정해 보세요.'); return; }
+  P=r.P/fps; anchor=timeAt(r.last); downK=null;
   startMetro();
-  status('측정 완료, 마이크는 꺼졌어요. 클릭이 곡과 어긋나면 템포·박 위치 버튼으로 다듬고, 다른 곡은 마이크를 다시 누르세요.');
+  const fixed=alignToTaps();
+  status('측정 완료, 마이크는 꺼졌어요.'+(fixed?' 탭에 맞춰 보정했어요.':' 어긋나면 박에 맞춰 탭하세요.'));
 }
 
-// ---- tempo + phase analysis ----
-function analyze(){
-  const M=env.length; if(t0===null || M<fps*3) return null;
-  const raw=Float32Array.from(env);
-  // remove local mean, half-wave rectify, normalize
-  const e=new Float32Array(M), W=Math.round(fps*0.1);
-  let acc=0; const cs=new Float64Array(M+1);
-  for(let i=0;i<M;i++){acc+=raw[i];cs[i+1]=acc;}
-  let sum=0,sq=0;
-  for(let i=0;i<M;i++){
-    const a=Math.max(0,i-W), b=Math.min(M,i+W+1);
-    const v=raw[i]-(cs[b]-cs[a])/(b-a);
-    e[i]=v>0?v:0; sum+=e[i]; sq+=e[i]*e[i];
-  }
-  const mean=sum/M, sd=Math.sqrt(sq/M-mean*mean)||1;
-  for(let i=0;i<M;i++) e[i]/=sd;
-  const avg=mean/sd;
-  // coarse: autocorrelation with tempo prior
-  const Lmin=Math.floor(60*fps/200), Lmax=Math.min(Math.ceil(60*fps/60),Math.floor(M/2));
-  let bestL=0,bestS=-1;
-  const ac=new Float32Array(Lmax+2);
-  for(let L=Lmin;L<=Lmax+1;L++){let s=0;for(let i=L;i<M;i++) s+=e[i]*e[i-L]; ac[L]=s/(M-L);}
-  for(let L=Lmin;L<=Lmax;L++){
-    const bpm=60*fps/L, w=Math.exp(-0.5*Math.pow(Math.log2(bpm/115)/0.9,2));
-    const s=(ac[L]+0.5*(ac[2*L]||0))*w;
-    if(s>bestS){bestS=s;bestL=L;}
-  }
-  if(!bestL) return null;
-  // fine: comb over fractional periods and phases
-  const at=x=>{const i=Math.floor(x),f=x-i;return i<0||i+1>=M?0:e[i]*(1-f)+e[i+1]*f;};
-  let best={s:-1,P:bestL,ph:0};
-  for(let p=bestL-1.5;p<=bestL+1.5;p+=0.02){
-    for(let ph=0;ph<p;ph+=0.5){
-      let s=0,n=0;
-      for(let x=M-2-ph;x>=1;x-=p){ s+=Math.max(at(x-1),at(x),at(x+1)); n++; }
-      s/=n;
-      if(s>best.s) best={s,P:p,ph};
-    }
-  }
-  // confidence: how much the chosen phase stands out from other phases
-  let tot=0,cnt=0;
-  for(let ph=0;ph<best.P;ph+=0.5){let s=0,n=0;for(let x=M-2-ph;x>=1;x-=best.P){s+=Math.max(at(x-1),at(x),at(x+1));n++;} tot+=s/n;cnt++;}
-  const beatFrame=M-2-best.ph;
-  return {bpm:60*fps/best.P, period:best.P/fps, beatTime:frameTime(beatFrame), conf:best.s/((tot/cnt)||1e-6)};
+// ---------- taps ----------
+function tapTime(ev){
+  try{ if(ctx.getOutputTimestamp){ const ts=ctx.getOutputTimestamp(); if(ts&&ts.performanceTime>0) return ts.contextTime+(ev.timeStamp-ts.performanceTime)/1000; } }catch(e){}
+  return ctx.currentTime;
 }
+function tapChain(){
+  const out=[]; for(let i=taps.length-1;i>=0;i--){ if(out.length&&out[0]-taps[i]>2.5) break; out.unshift(taps[i]); if(out.length>=12) break; }
+  if(out.length<4) return null;
+  const iv=[]; for(let i=1;i<out.length;i++) iv.push(out[i]-out[i-1]);
+  const med=iv.slice().sort((a,b)=>a-b)[iv.length>>1]; if(!(med>0.2&&med<2)) return null;
+  const idx=[0]; for(let i=1;i<out.length;i++) idx.push(idx[i-1]+Math.max(1,Math.round(iv[i-1]/med)));
+  let n=out.length,sx=0,sy=0,sxx=0,sxy=0; for(let i=0;i<n;i++){sx+=idx[i];sy+=out[i];sxx+=idx[i]**2;sxy+=idx[i]*out[i];}
+  const Pt=(n*sxy-sx*sy)/(n*sxx-sx*sx);
+  return {P:Pt, t:out};
+}
+function alignToTaps(){
+  const c=tapChain(); if(!c) return false;
+  let newP=c.P;
+  if(P){ let bd=1e9, bp=P; for(const m of [0.5,2/3,1,1.5,2]){ const d=Math.abs(Math.log(P*m/c.P)); if(d<bd){bd=d;bp=P*m;} } if(bd<Math.log(1.1)) newP=bp; }
+  if(state!=='play'){ P=newP; anchor=c.t[c.t.length-1]-corr(); downK=null; startMetro(); }
+  else if(Math.abs(newP-P)>1e-6){ reanchor(); P=newP; syncNext(); }
+  // phase: circular mean of tap - grid
+  let sx=0, sy=0;
+  for(const t of c.t.slice(-8)){ const r=(t-(anchor+corr()))/P; const ph=2*Math.PI*(r-Math.round(r)); sx+=Math.cos(ph); sy+=Math.sin(ph); }
+  const shift=Math.atan2(sy,sx)/(2*Math.PI)*P;
+  anchor+=shift; syncNext(); showBpm();
+  return true;
+}
+$('tap').addEventListener('pointerdown',ev=>{
+  ev.preventDefault();
+  ensureCtx(); ctx.resume&&ctx.resume();
+  const t=tapTime(ev); if(taps.length&&t-taps[taps.length-1]>2.5) taps=[];
+  taps.push(t);
+  $('tap').classList.add('flash'); setTimeout(()=>$('tap').classList.remove('flash'),80);
+  if(state==='listen'){ status('탭 '+taps.length+'번 · 측정이 끝나면 반영돼요.'); return; }
+  if(taps.length>=4 && alignToTaps()) status('탭에 맞춰 템포와 박 위치를 보정했어요 (탭 '+taps.length+'번).');
+  else status('탭 '+taps.length+'번 · 4번 이상 눌러 주세요.');
+});
 
-// ---- metronome ----
-const corr=()=>-(ctx.outputLatency||0)-(ctx.baseLatency||0)+userOff/1000;
+// ---------- metronome ----------
+const corr=()=>-((ctx.outputLatency||0)+(ctx.baseLatency||0))+userOff/1000;
 const beatAt=k=>anchor+k*P+corr();
 function click(t,acc){
   const o=ctx.createOscillator(), g=ctx.createGain();
@@ -260,9 +336,9 @@ function click(t,acc){
   g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.035);
   o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.04);
 }
-function meterN(){return +$('meter').value;}
-function isAcc(k){const n=meterN(); return n>0 && downK!==null && (((k-downK)%n)+n)%n===0;}
-function syncNext(){ nextK=Math.ceil((ctx.currentTime+0.03-anchor-corr())/P); }
+const meterN=()=>+$('meter').value;
+const isAcc=k=>{const n=meterN(); return n>0 && downK!==null && (((k-downK)%n)+n)%n===0;};
+function syncNext(){ if(ctx&&P) nextK=Math.ceil((ctx.currentTime+0.03-anchor-corr())/P); }
 function tick(){
   const now=ctx.currentTime;
   while(beatAt(nextK)<now+0.12){
@@ -272,29 +348,21 @@ function tick(){
   }
 }
 function startMetro(){
-  setSession('playback');
-  ctx.resume&&ctx.resume();
+  setSession('playback'); ctx.resume&&ctx.resume();
   syncNext(); clearInterval(schedTimer); schedTimer=setInterval(tick,25); tick();
   state='play'; ui(); showBpm(); wakeOn();
 }
 function stopMetro(){ clearInterval(schedTimer); schedTimer=null; visQ=[]; if(state==='play'){state='idle';ui();} wakeOff(); }
-function reanchor(){ // keep phase at the current beat when the period changes
-  const now=ctx.currentTime, k=Math.round((now-anchor-corr())/P);
-  anchor=anchor+k*P; if(downK!==null) downK=downK-k; nextK=0; syncNext();
-}
-function showBpm(){ $('bpm').innerHTML=(P?(60/P).toFixed(1):'--.-')+'<small>BPM</small>'; }
+function reanchor(){ const k=Math.round((ctx.currentTime-anchor-corr())/P); anchor+=k*P; if(downK!==null) downK-=k; }
+function showBpm(){ $('bpm').innerHTML=(P?Math.round(60/P):'--')+'<small>BPM</small>'; }
 
-// ---- visuals ----
-function drawDots(){
-  const n=meterN()||4; const d=$('dots');
-  if(d.children.length!==n) d.innerHTML='<b></b>'.repeat(n);
-}
+// ---------- visuals ----------
+function drawDots(){ const n=meterN()||4, d=$('dots'); if(d.children.length!==n) d.innerHTML='<b></b>'.repeat(n); }
 function frame(){
   if(ctx && state==='play'){
-    const now=ctx.currentTime-(ctx.outputLatency||0)*0;
+    const now=ctx.currentTime;
     while(visQ.length && visQ[0].t<=now){
-      const {k}=visQ.shift(), n=meterN()||4;
-      const idx=downK===null?(((k%n)+n)%n):((((k-downK)%n)+n)%n);
+      const {k}=visQ.shift(), n=meterN()||4, base=downK===null?0:downK, idx=(((k-base)%n)+n)%n;
       [...$('dots').children].forEach((b,i)=>{b.className=i===idx?('hit'+(isAcc(k)?' acc':'')):'';});
       setTimeout(()=>{const b=$('dots').children[idx]; if(b) b.className='';},90);
     }
@@ -302,33 +370,32 @@ function frame(){
   requestAnimationFrame(frame);
 }
 
-// ---- UI ----
-function status(s){$('status').textContent=s;}
+// ---------- UI ----------
 function ui(){
-  const m=$('mic'); m.className=state==='listen'?'listen':state==='play'?'play':'';
+  $('mic').className=state==='listen'?'listen':state==='play'?'play':'';
   if(state!=='listen') $('micTxt').textContent=state==='play'?'다시 측정':'탭해서 측정';
   $('play').textContent=state==='play'?'정지':'재생';
   $('play').classList.toggle('on',state==='play');
   $('offTxt').textContent=(userOff>0?'+':'')+userOff+' ms';
   $('volTxt').textContent=$('vol').value+'%';
 }
-
 $('mic').addEventListener('click',()=>{
   if(state==='listen'){ stopMic(); state='idle'; ui(); $('bar').firstElementChild.style.width='0'; status('측정을 취소했어요.'); return; }
   startListen();
 });
 $('play').addEventListener('click',()=>{
-  if(state==='play'){ stopMetro(); status('정지했어요. 재생하면 같은 템포로 다시 시작해요(곡과 박은 다시 맞춰야 해요).'); return; }
-  if(!P){ status('먼저 마이크로 측정하세요.'); return; }
-  ensureCtx(); anchor=ctx.currentTime+0.15-corr(); downK=0; nextK=0; startMetro();
+  if(state==='play'){ stopMetro(); status('정지했어요. 다시 재생하면 곡에 맞춰 탭해서 박을 맞추세요.'); return; }
+  if(!P){ status('먼저 마이크로 측정하거나, 박에 맞춰 4번 이상 탭하세요.'); return; }
+  ensureCtx(); anchor=ctx.currentTime+0.15-corr(); downK=0; startMetro();
 });
 document.querySelectorAll('[data-bpm]').forEach(b=>b.addEventListener('click',()=>{
   if(!P) return; const bpm=Math.max(30,Math.min(300,60/P+ +b.dataset.bpm));
   if(state==='play') reanchor(); P=60/bpm; if(state==='play') syncNext(); showBpm();
 }));
 document.querySelectorAll('[data-mul]').forEach(b=>b.addEventListener('click',()=>{
-  if(!P) return; const bpm=60/P*+b.dataset.mul; if(bpm<30||bpm>300) return;
-  if(state==='play') reanchor(); P=60/bpm; if(state==='play'){ if(downK!==null && +b.dataset.mul===2) downK*=2; syncNext(); } showBpm();
+  if(!P) return; const m=+b.dataset.mul, bpm=60/P*m; if(bpm<30||bpm>300) return;
+  if(state==='play'){ reanchor(); if(downK!==null&&m===2) downK*=2; if(downK!==null&&m===0.5) downK=Math.round(downK/2); }
+  P=60/bpm; if(state==='play') syncNext(); showBpm();
 }));
 document.querySelectorAll('[data-off]').forEach(b=>b.addEventListener('click',()=>{
   userOff=Math.max(-400,Math.min(400,userOff+ +b.dataset.off)); save(); ui();
@@ -336,7 +403,7 @@ document.querySelectorAll('[data-off]').forEach(b=>b.addEventListener('click',()
 }));
 $('down').addEventListener('click',()=>{
   if(state!=='play') return;
-  const now=ctx.currentTime; downK=Math.round((now-anchor-corr())/P);
+  downK=Math.round((ctx.currentTime-anchor-corr())/P);
   if(!meterN()) $('meter').value='4';
   drawDots(); status('지금 박을 1박으로 맞췄어요.');
 });
